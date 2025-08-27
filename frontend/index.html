@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to right, #2980b9, #6dd5fa, #ffffff);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #007bff;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .weather-card {
+      width: 400px;
+      background: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0px 6px 20px rgba(0,0,0,0.15);
+      padding: 25px;
+      text-align: center;
+    }
+    .input-group {
+      margin-bottom: 20px;
+    }
+    .btn-custom {
+      background-color: #007bff;
+      color: white;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .btn-custom:hover {
+      background-color: #0056b3;
+    }
+    .weather-info {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #f8f9fa;
+      box-shadow: inset 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    .weather-icon {
+      width: 80px;
+      height: 80px;
+    }
+    .spinner-border {
+      width: 2rem;
+      height: 2rem;
+    }
+    footer {
+      text-align: center;
+      background: #f1f1f1;
+      padding: 10px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <header>🌦️ Weather App</header>
+
+  <main>
+    <div class="weather-card">
+      <h3 class="mb-3">Check Weather</h3>
+      <div class="input-group">
+        <input type="text" id="cityInput" class="form-control" placeholder="Enter city">
+        <button class="btn btn-custom" onclick="getWeather()">Get</button>
+      </div>
+      <div id="result"></div>
+    </div>
+  </main>
+
+  <footer>
+    © 2025 Weather App | Powered by OpenWeather API
+  </footer>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      const result = document.getElementById("result");
+
+      if (!city) {
+        result.innerHTML = `<p class="text-danger">⚠️ Please enter a city name</p>`;
+        return;
+      }
+
+      // Show loading spinner
+      result.innerHTML = `<div class="spinner-border text-primary" role="status"></div>
+                          <p class="text-info mt-2">Fetching weather...</p>`;
+
+      try {
+        // Fetch current weather from backend
+        const response = await fetch(`http://localhost:5000/weather/${city}`);
+        if (!response.ok) throw new Error("API request failed");
+        const data = await response.json();
+
+        if (data.error) {
+          result.innerHTML = `<p class="text-danger">❌ ${data.error}</p>`;
+          return;
+        }
+
+        // Display current weather
+        const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+        result.innerHTML = `
+          <div class="weather-info">
+            <h4>${city}</h4>
+            <img src="${icon}" alt="Weather icon" class="weather-icon">
+            <p><b>🌡️ ${data.main.temp}°C</b></p>
+            <p>☁️ ${data.weather[0].description}</p>
+            <p>💧 Humidity: ${data.main.humidity}%</p>
+            <p>🌬️ Wind: ${data.wind.speed} m/s</p>
+          </div>`;
+        
+        document.getElementById("cityInput").value = "";
+      } catch (error) {
+        result.innerHTML = `<p class="text-danger">⚠️ Error fetching data. Make sure backend is running.</p>`;
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
